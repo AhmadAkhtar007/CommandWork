@@ -10,7 +10,7 @@ process.env.APPDATA = path.join(sandbox, 'appdata');
 process.env.USERPROFILE = process.env.HOME = path.join(sandbox, 'home');
 test.after(() => rm(sandbox, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
 const { approvalKey, isApproved, isHarmless, rememberApproval } = await import('./approvals.mjs');
-const { dataRoot, deleteThread, registerProject, rememberThread } = await import('./work-projects.mjs');
+const { dataRoot, deleteThread, overview, registerProject, rememberThread, workspaceLocation } = await import('./work-projects.mjs');
 const exists = file => access(file).then(() => true, () => false);
 
 test('one approval per app: a connector, Files, or Programs', () => {
@@ -83,4 +83,10 @@ test('pictures are saved per chat, restored, and removed with the chat', async (
   await rememberThread(project, 'chat2', 'With pictures');
   await deleteThread(cwd, 'chat2');
   assert.deepEqual(await loadPictures('chat2'), {});
+});
+
+test('the Chats folder is named the same way as the chats opened in it', async () => {
+  // A chat's folder arrives fully resolved; the Chats folder must too, or the sidebar lists it twice.
+  const { cwd } = await workspaceLocation();
+  assert.equal((await overview()).defaultWorkspacePath, cwd);
 });

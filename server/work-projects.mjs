@@ -120,7 +120,9 @@ export async function overview() {
     const present = await stat(project.path).then(info => info.isDirectory(), () => false);
     return present ? project : { ...project, missing: true };
   }));
-  return { user, projects: flagged, threads: threads.filter(thread => !thread.gone), defaultWorkspacePath };
+  // Chats opened here carry the resolved path, so send this one resolved too, or the sidebar treats it as a project.
+  const chatsPath = await realpath(defaultWorkspacePath).catch(() => defaultWorkspacePath);
+  return { user, projects: flagged, threads: threads.filter(thread => !thread.gone), defaultWorkspacePath: chatsPath };
 }
 
 export async function allThreads() {
