@@ -203,7 +203,7 @@ export function createResearchBrowser({ window, createView, openExternal, browse
       servers: [{ name: 'commandwork_browser', command: 'node',
         args: [process.platform === 'win32' ? '"' + script + '"' : script, 'http://127.0.0.1:' + browserPort, brokerUrl(), binding.token], env: [] },
         ...(process.platform === 'win32' ? [{ name: 'commandwork_desktop', command: 'node',
-          args: ['"' + desktopScript + '"', brokerUrl, binding.token], env: [] }] : [])],
+          args: ['"' + desktopScript + '"', brokerUrl(), binding.token], env: [] }] : [])],
       commit(id) {
         if (existing) return;
         const owner = ownerKey(cwd, id);

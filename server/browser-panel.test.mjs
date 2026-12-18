@@ -233,3 +233,12 @@ test('attachments are copied into the chat folder, and only document types are t
   assert.deepEqual(await readdir(path.join(root, staged[0].split('/')[0])), ['1-brief.pdf']);
   await assert.rejects(handleAttachments('stage', { cwd: root, paths: [path.join(source, 'tool.exe')] }, { controller }), /Choose a TXT/);
 });
+
+test('the desktop helper gets the broker address as text, like the browser helper', async () => {
+  if (process.platform !== 'win32') return;
+  const { browser } = setup();
+  const { servers } = await chat(browser, 'C:\\work', 'a');
+  const desktop = servers.find(server => server.name === 'commandwork_desktop');
+  // The servers travel to Command Code as JSON; anything that isn't text would arrive as null.
+  assert.deepEqual(JSON.parse(JSON.stringify(desktop.args)).slice(1), ['http://127.0.0.1:1', servers[0].args.at(-1)]);
+});
