@@ -1,0 +1,5 @@
+# Consistent line endings for every contributor; Windows batch files keep CRLF.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.exe binary

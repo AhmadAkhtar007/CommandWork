@@ -1,0 +1,86 @@
+# CommandWork
+
+**A desktop workspace for knowledge workers, built on [Command Code](https://commandcode.ai).**
+
+CommandWork turns Command Code's agent into a colleague for everyday work. It researches in a built-in browser you can watch, writes Word, Excel, PowerPoint and PDF files, works in the apps on your Windows desktop, and remembers your clients and preferences across chats. You stay in charge: risky actions wait for your approval, and every file it makes lands in a panel where you can preview it.
+
+<!-- Demo GIF goes here -->
+
+Command Code does the thinking. Models, the agent loop, chat history and credits all come from your installed Command Code, over the [Agent Client Protocol](https://agentclientprotocol.com) (ACP). Everything around it is CommandWork: about 20,000 lines of TypeScript, JavaScript and C# that give the agent a workspace, real hands on your PC, memory, and the guardrails that make it safe to use for real work.
+
+## What you can do with it
+
+**Work in parallel, without waiting**
+- Run several chats at once. Each gets its own Command Code session, so a long research task never blocks a quick question.
+- Switch between chats instantly. Each chat keeps its own state, drafts and browser tabs.
+- Ask a side question about the chat you're in, with pictures, without interrupting it. Side questions are never saved.
+- Group chats into projects with their own folder, files, memory and preferences.
+
+**Watch it work, and step in**
+- A built-in browser in the side panel. The agent browses in its own tab while you watch, and you can take over or hand it back at any point.
+- Control of your Windows desktop apps. The agent reads and operates apps in the background, so you can keep using your PC.
+- A live plan checklist on multi-step work, and a readable list of every step it took.
+
+**Get finished work back**
+- One click to ask for a Document, Slides, a Spreadsheet or a PDF.
+- A files panel that previews PDFs, Word, Excel and PowerPoint, images, Markdown and HTML, and lets you edit text files in place.
+- Answers written for people: tables when comparing, diagrams for processes, sources cited by their original link.
+- Dictate instead of typing, with Windows speech recognition.
+
+**It learns you**
+- Memory: it saves lasting facts about you, your clients and your decisions, and searches past chats when you say "like last time".
+- Taste: it learns your writing preferences from your corrections, per project or everywhere.
+- Suggested next message, one Tab away (optional, since it costs a little usage).
+
+**You stay in control**
+- Copilot mode asks before anything risky. Autopilot doesn't. Approvals can be remembered per app.
+- Block apps the agent must never touch, and turn browser or desktop control off entirely.
+- Connectors and skills: add your own tools, and manage Command Code's skills from Settings.
+- Usage charts by model and project, kept only on your PC.
+
+## Install
+
+**Requirements**
+- Windows 10 or 11.
+- [Command Code](https://commandcode.ai) 1.74 or newer, signed in once: `npm install -g command-code` then `cmd login`.
+
+**Installer:** download `CommandWork-Setup-<version>.exe` from the [Releases](../../releases) page and run it. It installs for your user only, without an admin prompt.
+
+The installer is not code-signed yet, so Windows SmartScreen will say it "protected your PC". Choose **More info**, then **Run anyway**. Every release is built by GitHub Actions from the tagged source, including the two small Windows helpers, so you can check exactly what you run.
+
+**From source:** see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+  UI["CommandWork window<br/>(React)"] <-->|IPC| Main["Electron main process"]
+  Main <-->|"ACP over stdio<br/>one session per chat"| CC["Command Code CLI<br/>+ CommandWork policy mod"]
+  CC <--> Tools["CommandWork tools (MCP)<br/>browser · desktop · memory"]
+  Tools <-->|"per-chat token"| Broker["Local broker"]
+  Broker <--> Browser["Built-in browser"]
+  Broker <--> Desktop["Windows desktop helper"]
+```
+
+- **One Command Code session per chat, plus a warm spare.** Chats run in parallel, and a new chat starts from an already-running session instead of a cold start. Every event is tagged with its chat, and the window keeps a ready copy of each chat, so switching is instant.
+- **A policy mod, through Command Code's supported ModApi.** It sets the agent's instructions, the tools it may use, and refusals for anything outside CommandWork's workspace.
+- **The browser and desktop are tools the agent calls over MCP,** routed through a local broker that only lets a chat reach its own tabs and windows.
+- **The desktop helper** is a small C# program that works window by window through Windows' accessibility system. It never captures the whole screen, stops the moment a window loses focus, and refuses CommandWork itself and apps running as administrator.
+
+The full design, with the decisions and their tradeoffs, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Limits
+
+- Windows only, for now. Desktop control and dictation are Windows helpers. The rest of the app is cross-platform.
+- The installer isn't code-signed and doesn't update itself yet.
+- Each open chat runs its own Command Code process, about 210 MB of memory each. Command Code also starts every connector registered at its user level for each session, so add heavy ones per project instead (`cmd mcp add --scope local`).
+
+## Credits
+
+- [Command Code](https://commandcode.ai) is the agent CommandWork runs on. CommandWork is an independent project, not affiliated with Command Code.
+- The Windows desktop-control and dictation helpers, and the browser tab bookkeeping, are adapted from [OpenWork](https://github.com/different-ai/openwork) by Different AI, under the MIT license. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Browser actions use Microsoft's [Playwright MCP](https://github.com/microsoft/playwright-mcp).
+
+## License
+
+[MIT](LICENSE) © 2026 Ahmad Akhtar

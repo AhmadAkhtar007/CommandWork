@@ -1,0 +1,105 @@
+{
+  "name": "commandwork",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AhmadAkhtar007/CommandWork.git"
+  },
+  "type": "module",
+  "main": "server/electron-main.mjs",
+  "scripts": {
+    "dev": "node server/dev.mjs",
+    "dev:desktop": "node server/dev.mjs --desktop",
+    "build": "node server/desktop-use/build.mjs && node server/dictation/build.mjs && tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "test": "vitest run && node --test \"server/**/*.test.mjs\"",
+    "test:desktop": "node --test server/desktop.live.mjs",
+    "start": "electron server/electron-main.mjs",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "dist:win": "pnpm build && electron-builder --win"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@playwright/mcp": "^0.0.86",
+    "fflate": "^0.8.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@radix-ui/react-popover": "^1.3.1",
+    "@radix-ui/react-slot": "^1.5.0",
+    "@radix-ui/react-tooltip": "^1.4.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "electron": "^45.3.3",
+    "electron-builder": "^26.18.0",
+    "jsdom": "^31.0.1",
+    "lucide-react": "^1.73.0",
+    "mermaid": "^12.3.0",
+    "oxlint": "^1.90.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "react-resizable-panels": "^4.24.1",
+    "remark-gfm": "^4.0.1",
+    "shiki": "^4.6.0",
+    "tailwind-merge": "^3.7.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "onFail": "error"
+    }
+  },
+  "build": {
+    "appId": "app.commandwork.desktop",
+    "productName": "CommandWork",
+    "directories": {
+      "output": "release"
+    },
+    "asar": false,
+    "files": [
+      "dist/**",
+      "server/**",
+      "!server/**/*.test.*",
+      "!server/**/*.live.mjs",
+      "!server/dev.mjs",
+      "!server/fixture.mjs",
+      "!server/fixtures/**",
+      "!server/**/*.cs",
+      "!server/**/build.mjs",
+      "package.json",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md",
+      "licenses/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "public/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "CommandWork-Setup-${version}.${ext}"
+    }
+  }
+}

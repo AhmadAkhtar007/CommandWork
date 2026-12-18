@@ -1,0 +1,28 @@
+# On every version tag (v1.0.0, v1.1.0, ...): test, build the Windows helpers from their C# source,
+# package the installer and attach it to a GitHub release. No prebuilt binaries live in the repo.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec oxlint src server
+      - run: pnpm build
+      - run: pnpm test
+      - run: pnpm exec electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
