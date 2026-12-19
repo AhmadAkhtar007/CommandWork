@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { newChatDefaults, setNewChatDefaults, setSuggestNext, suggestNext, type NewChatDefaults } from '@/lib/preferences';
-import { curatedModes } from '@/lib/modes';
+import { curatedModes, DEFAULT_MODE, normalizeModeId } from '@/lib/modes';
 import { isNative, request } from '@/lib/bridge';
 import { useAppState } from '@/state/store';
 import { Card, Row, Toggle } from './parts';
@@ -44,8 +44,8 @@ export function AssistantSection() {
             onChange={effort => saveDefaults({ ...defaults, effort })} />
         </Row>
         <Row label="Default mode" description={modeChoices.map(mode => `${mode.name}: ${mode.description}`).join(' ')}>
-          <Select label="Default mode" value={defaults.mode ?? ''}
-            options={[SAME, ...modeChoices.map(mode => ({ value: mode.id, label: mode.name }))]}
+          <Select label="Default mode" value={normalizeModeId(defaults.mode ?? DEFAULT_MODE)}
+            options={modeChoices.map(mode => ({ value: mode.id, label: mode.name }))}
             onChange={mode => saveDefaults({ ...defaults, mode })} />
         </Row>
       </Card>

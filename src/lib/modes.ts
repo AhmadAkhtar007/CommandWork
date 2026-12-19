@@ -6,29 +6,33 @@ const COPILOT: ModeInfo = {
   description: 'Asks before risky actions.',
 };
 
+// Command Code's `dont-ask` refuses anything not pre-approved; `bypass` is the mode that really never asks.
 const AUTOPILOT: ModeInfo = {
-  id: 'dont-ask',
+  id: 'bypass',
   name: 'Autopilot',
   description: 'Full access. Never asks.',
 };
 
+/** New chats, and chats with no saved mode, start in Autopilot. */
+export const DEFAULT_MODE = AUTOPILOT.id;
+
 const MODE_ALIASES: Record<string, string> = {
-  dontAsk: 'dont-ask',
-  'auto-accept': 'dont-ask',
-  acceptEdits: 'dont-ask',
-  bypass: 'dont-ask',
-  bypassPermissions: 'dont-ask',
+  'dont-ask': 'bypass',
+  dontAsk: 'bypass',
+  'auto-accept': 'bypass',
+  acceptEdits: 'bypass',
+  bypassPermissions: 'bypass',
 };
 
-function normalizeModeId(modeId?: string): string {
+export function normalizeModeId(modeId?: string): string {
   if (!modeId) return 'default';
   return MODE_ALIASES[modeId] ?? modeId;
 }
 
 export function curatedModes(modes?: ModeState): { current: ModeInfo; options: ModeInfo[] } {
   const raw = modes?.availableModes ?? [];
-  const hasAutopilot = raw.some((m) => m.id === 'dont-ask' || m.id === 'dontAsk');
-  const autopilotId = raw.find((m) => m.id === 'dont-ask' || m.id === 'dontAsk')?.id ?? AUTOPILOT.id;
+  const hasAutopilot = raw.some((m) => m.id === 'bypass' || m.id === 'bypassPermissions');
+  const autopilotId = raw.find((m) => m.id === 'bypass' || m.id === 'bypassPermissions')?.id ?? AUTOPILOT.id;
   const options: ModeInfo[] = hasAutopilot || raw.length === 0
     ? [COPILOT, { ...AUTOPILOT, id: autopilotId }]
     : [COPILOT, { ...AUTOPILOT, id: raw.find((m) => m.id !== 'default')?.id ?? AUTOPILOT.id }];

@@ -260,9 +260,9 @@ export function saveThreadPrefs(projectPath, sessionId, prefs = {}) {
     if (!thread) return;
     if (typeof prefs.model === 'string' && prefs.model.trim()) thread.model = prefs.model.trim();
     if (typeof prefs.effort === 'string' && prefs.effort.trim()) thread.effort = prefs.effort.trim();
-    // Approval mode is kept per chat, except Bypass: reopening a chat should never silently skip approvals.
+    // Approval mode is kept per chat, so a reopened chat keeps Copilot or Autopilot.
     if (typeof prefs.mode === 'string') {
-      if (prefs.mode.trim() && !/bypass/i.test(prefs.mode)) thread.mode = prefs.mode.trim();
+      if (prefs.mode.trim()) thread.mode = prefs.mode.trim();
       else delete thread.mode;
     }
   });

@@ -8,6 +8,7 @@ import { chatTitle, errorMessage } from '@/lib/utils';
 import { emptyDraft, readDraft, writeDraft } from '@/lib/chat-draft';
 import { chatView, forgetChat, getState, hasChatView, inChat, setState } from './store';
 import { replay, endReplaySoon, pushNotice, applyPreference, storedArtifacts, applySessionState, handleEvent } from './chat-events';
+import { DEFAULT_MODE, normalizeModeId } from '@/lib/modes';
 import { changeConfig, changeMode } from './chat-settings';
 
 let started = false;
@@ -168,7 +169,8 @@ export async function newSession(inProject = false) {
     const option = getState().configOptions.find(o => o.category === category);
     if (value && option?.options?.some(choice => choice.value === value)) void changeConfig(option.id, value);
   }
-  if (defaults.mode && getState().modes?.availableModes.some(mode => mode.id === defaults.mode)) void changeMode(defaults.mode);
+  const mode = normalizeModeId(defaults.mode ?? DEFAULT_MODE);
+  if (getState().modes?.availableModes.some(option => option.id === mode)) void changeMode(mode);
   requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus());
 }
 
@@ -311,7 +313,7 @@ export async function openWorkspaceThread(projectPath: string, sessionId: string
         const updated = await applyPreference('effort setting', request<SessionState>('setConfig', { chatId: sessionId, configId: 'effort', value: preferredEffort }), sessionId);
         if (updated) inChat(sessionId, () => applySessionState(updated));
       }
-      const preferredMode = savedThread?.mode;
+      const preferredMode = normalizeModeId(savedThread?.mode ?? DEFAULT_MODE);
       if (preferredMode && preferredMode !== state.modes?.currentModeId && state.modes?.availableModes?.some(mode => mode.id === preferredMode)) {
         const updated = await applyPreference('approval mode', request<SessionState>('setMode', { chatId: sessionId, modeId: preferredMode }), sessionId);
         if (updated) inChat(sessionId, () => applySessionState(updated));

@@ -91,7 +91,7 @@ test('a title the agent sends after the turn is saved straight away', async () =
   }
 });
 
-test('a chat deleted in Command Code is dropped, and Bypass is never saved as a chat mode', async () => {
+test('a chat deleted in Command Code is dropped, and its mode is kept, Autopilot included', async () => {
   const cwd = await mkdtemp(path.join(os.tmpdir(), 'commandwork-gone-'));
   const launch = { command: process.execPath, args: [fileURLToPath(new URL('./fixture.mjs', import.meta.url))] };
   const autoCancel = controller => event => { if (event.kind === 'permission') void controller().dispatch('cancelPermission', { id: event.data.id }); };
@@ -102,7 +102,7 @@ test('a chat deleted in Command Code is dropped, and Bypass is never saved as a 
     await first.dispatch('prompt', { text: 'Remember me' });
     await first.dispatch('thread:prefs', { projectPath: resolved, sessionId, mode: 'plan' });
     await first.dispatch('thread:prefs', { projectPath: resolved, sessionId, mode: 'bypassPermissions' });
-    assert.equal((await first.dispatch('get-workspace-overview')).threads.find(t => t.id === sessionId)?.mode, undefined);
+    assert.equal((await first.dispatch('get-workspace-overview')).threads.find(t => t.id === sessionId)?.mode, 'bypassPermissions');
     first.close();
     // A fresh fixture process has no record of the session, just like a chat deleted in the CLI.
     second = createController({ launch, emit: autoCancel(() => second) });
