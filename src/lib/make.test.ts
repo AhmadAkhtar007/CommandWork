@@ -8,6 +8,8 @@ describe('make instructions', () => {
     expect(makeInstruction('Slides')).toContain('officecli-pptx skill');
     expect(makeInstruction('Spreadsheet')).toContain('officecli-xlsx skill');
     expect(makeInstruction('PDF')).toContain('commandwork-pdf skill');
+    expect(makeInstruction('Dashboard')).toContain('commandwork-dashboard skill');
+    expect(makeInstruction('Website')).toContain('commandwork-website skill');
   });
 
   it('shows the prompt without the added line', () => {

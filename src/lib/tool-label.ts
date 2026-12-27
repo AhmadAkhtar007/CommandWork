@@ -25,7 +25,7 @@ export function parseSemanticAction(title: string, _rawContent?: unknown): Seman
   if (/save_pdf/i.test(title)) {
     return { category: 'data', categoryLabel: 'Document', icon: '📄', headline: 'Saving the PDF', intent: 'Turning the page into a PDF.', technicalDetails: title, deliverablePath };
   }
-  if (/\bofficecli\b/i.test(title)) {
+  if (/\bofficecli\b|inline-charts\.mjs/i.test(title)) {
     return { category: 'data', categoryLabel: 'Document', icon: '📄', headline: 'Working on the file', intent: 'Building and checking the document.', technicalDetails: title, deliverablePath };
   }
   if (/activate_skill|load_skill/i.test(title)) {
