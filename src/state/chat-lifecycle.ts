@@ -252,6 +252,7 @@ export async function prepareDraftSession(): Promise<{ sessionId: string; cwd: s
         sessionId: state.sessionId,
         ...(typeof desiredModel === 'string' ? { model: desiredModel } : {}),
         ...(typeof desiredEffort === 'string' ? { effort: desiredEffort } : {}),
+        ...(desiredMode ? { mode: desiredMode } : {}),
       }).catch(() => {});
     }
     return { sessionId: id, cwd: state.cwd };

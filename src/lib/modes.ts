@@ -13,8 +13,8 @@ const AUTOPILOT: ModeInfo = {
   description: 'Full access. Never asks.',
 };
 
-/** New chats, and chats with no saved mode, start in Autopilot. */
-export const DEFAULT_MODE = AUTOPILOT.id;
+/** New chats, and chats with no saved mode, start in Copilot: the agent reads web pages and controls the PC. */
+export const DEFAULT_MODE = COPILOT.id;
 
 const MODE_ALIASES: Record<string, string> = {
   'dont-ask': 'bypass',
