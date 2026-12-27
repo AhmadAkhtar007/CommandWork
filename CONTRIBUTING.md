@@ -10,7 +10,7 @@ pnpm build
 pnpm dev:desktop
 ```
 
-`pnpm build` also compiles the two Windows helpers (`desktop-use.exe` and `dictation.exe`) from their C# source, using the .NET compiler that ships with Windows. Nothing else needs installing.
+`pnpm build` also compiles the two Windows helpers (`desktop-use.exe` and `dictation.exe`) from their C# source, using the .NET compiler that ships with Windows. The first build also downloads OfficeCLI (about 34 MB) and checks it against the checksum in `server/office/build.mjs`. Nothing else needs installing.
 
 ## Scripts
 

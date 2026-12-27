@@ -23,7 +23,7 @@ const initialState: AppState = {
   permissions: [],
   configOptions: [],
   modes: {
-    currentModeId: 'bypass',
+    currentModeId: 'default',
     availableModes: [
       { id: 'default', name: 'Copilot', description: 'Asks before risky actions.' },
       { id: 'bypass', name: 'Autopilot', description: 'Full access. Never asks.' },

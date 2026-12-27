@@ -166,7 +166,7 @@ export class AcpSession extends EventEmitter {
       const handshake = await this.#request('initialize', {
         protocolVersion: 1,
         clientCapabilities: { session: { configOptions: { boolean: {} } } },
-        clientInfo: { name: 'commandwork', version: '1.0.0' },
+        clientInfo: { name: 'commandwork', version: '1.1.0' },
       }, 60_000);
       if (handshake?.protocolVersion !== 1) {
         throw new Error('Command Code returned an unsupported ACP protocol version.');

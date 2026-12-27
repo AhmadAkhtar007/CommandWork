@@ -2,7 +2,7 @@
 
 **A desktop workspace for knowledge workers, built on [Command Code](https://commandcode.ai).**
 
-CommandWork turns Command Code's agent into a colleague for everyday work. It researches in a built-in browser you can watch, writes Word, Excel, PowerPoint and PDF files, works in the apps on your Windows desktop, and remembers your clients and preferences across chats. You stay in charge: risky actions wait for your approval, and every file it makes lands in a panel where you can preview it.
+CommandWork turns Command Code's agent into a colleague for everyday work. It researches in a built-in browser you can watch, writes Word, Excel, PowerPoint and PDF files, builds dashboards and websites, works in the apps on your Windows desktop, and remembers your clients and preferences across chats. You choose how much freedom it gets: new chats start in Copilot, which checks with you before risky actions, and Autopilot never asks. Every file it makes lands in a panel where you can preview it.
 
 <!-- Demo GIF goes here -->
 
@@ -22,7 +22,8 @@ Command Code does the thinking. Models, the agent loop, chat history and credits
 - A live plan checklist on multi-step work, and a readable list of every step it took.
 
 **Get finished work back**
-- One click to ask for a Document, Slides, a Spreadsheet or a PDF.
+- One click to ask for a Document, Slides, a Spreadsheet, a PDF, a Dashboard or a Website. The tools to make them ship with the app, so you don't need Office or Python.
+- Dashboards and websites come as one HTML file that works offline and is easy to share.
 - A files panel that previews PDFs, Word, Excel and PowerPoint, images, Markdown and HTML, and lets you edit text files in place.
 - Answers written for people: tables when comparing, diagrams for processes, sources cited by their original link.
 - Dictate instead of typing, with Windows speech recognition.
@@ -33,7 +34,9 @@ Command Code does the thinking. Models, the agent loop, chat history and credits
 - Suggested next message, one Tab away (optional, since it costs a little usage).
 
 **You stay in control**
-- Copilot mode asks before anything risky. Autopilot doesn't. Approvals can be remembered per app.
+- Two modes. **Copilot**, the default, asks before anything risky: deleting or overwriting, working outside the chat's folder, or changing its own permissions. **Autopilot** never asks. Switch in the message box, or set the default in Settings.
+- In Copilot, the agent can ask once, in one line, for the folders and apps a task needs. Approvals can be remembered per app.
+- Everything the agent can do, and when it asks, is listed in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
 - Block apps the agent must never touch, and turn browser or desktop control off entirely.
 - Connectors and skills: add your own tools, and manage Command Code's skills from Settings.
 - Usage charts by model and project, kept only on your PC.
@@ -46,7 +49,7 @@ Command Code does the thinking. Models, the agent loop, chat history and credits
 
 **Installer:** download `CommandWork-Setup-<version>.exe` from the [Releases](../../releases) page and run it. It installs for your user only, without an admin prompt.
 
-The installer is not code-signed yet, so Windows SmartScreen will say it "protected your PC". Choose **More info**, then **Run anyway**. Every release is built by GitHub Actions from the tagged source, including the two small Windows helpers, so you can check exactly what you run.
+The installer is not code-signed yet, so Windows SmartScreen will say it "protected your PC". Choose **More info**, then **Run anyway**. Every release is built by GitHub Actions from the tagged source, including the two small Windows helpers. One program is not built from source here: [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI), which makes the Office files. The build downloads its official release and stops if the file doesn't match a fixed checksum.
 
 **From source:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -56,7 +59,7 @@ The installer is not code-signed yet, so Windows SmartScreen will say it "protec
 flowchart LR
   UI["CommandWork window<br/>(React)"] <-->|IPC| Main["Electron main process"]
   Main <-->|"ACP over stdio<br/>one session per chat"| CC["Command Code CLI<br/>+ CommandWork policy mod"]
-  CC <--> Tools["CommandWork tools (MCP)<br/>browser · desktop · memory"]
+  CC <--> Tools["CommandWork tools (MCP)<br/>browser · desktop · memory · files"]
   Tools <-->|"per-chat token"| Broker["Local broker"]
   Broker <--> Browser["Built-in browser"]
   Broker <--> Desktop["Windows desktop helper"]
@@ -81,6 +84,7 @@ Created and directed by **Ahmad Akhtar**. Built with AI: **Claude** (primary), *
 
 - [Command Code](https://commandcode.ai) is the agent CommandWork runs on. CommandWork is an independent project, not affiliated with Command Code.
 - The Windows desktop-control and dictation helpers, and the browser tab bookkeeping, are adapted from [OpenWork](https://github.com/different-ai/openwork) by Different AI, under the MIT license. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Word, Excel and PowerPoint files are made with [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) and its skills. The dashboard and website skills are adapted from Anthropic's [build-dashboard](https://github.com/anthropics/knowledge-work-plugins) and [frontend-design](https://github.com/anthropics/skills). All are under the Apache License 2.0. Dashboard charts use [Chart.js](https://www.chartjs.org) (MIT).
 - Browser actions use Microsoft's [Playwright MCP](https://github.com/microsoft/playwright-mcp).
 
 ## License

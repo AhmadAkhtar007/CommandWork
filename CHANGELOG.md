@@ -2,6 +2,14 @@
 
 All notable changes to CommandWork. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.1.0 - 2026-12-27
+
+- Word, Excel and PowerPoint files are made with OfficeCLI, which ships in the app. PDFs are printed by the app itself. Neither needs Office or Python.
+- Make a Dashboard or a Website in one click, each as one HTML file that works offline.
+- Autopilot now works without being refused: it runs Command Code's bypass mode. New chats start in Copilot, and each chat keeps the mode it was started in.
+- Copilot can ask once, in one line, for the outside folders and apps a task needs. Deleting and permission changes still ask every time.
+- A full list of what the agent can do and when it asks, in docs/PERMISSIONS.md.
+
 ## 1.0.0 - 2026-12-18
 
 The first public release.

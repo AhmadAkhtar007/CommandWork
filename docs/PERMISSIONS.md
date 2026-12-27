@@ -1,6 +1,6 @@
 # What CommandWork can do, and when it asks
 
-Two modes. **Autopilot** (the default) is Command Code's `bypass` mode: nothing asks, nothing is refused. **Copilot** is Command Code's `default` mode, but CommandWork shows a card only for the four risky cases in section 3. Everything else runs.
+Two modes. **Autopilot** is Command Code's `bypass` mode: nothing asks, nothing is refused. **Copilot** (the default) is Command Code's `default` mode, but CommandWork shows a card only for the four risky cases in section 3. Everything else runs.
 
 ## 1. Agent actions (Command Code's tools)
 
