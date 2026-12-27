@@ -4,24 +4,37 @@
 
 CommandWork turns Command Code's agent into a colleague for everyday work. It researches in a built-in browser you can watch, writes Word, Excel, PowerPoint and PDF files, builds dashboards and websites, works in the apps on your Windows desktop, and remembers your clients and preferences across chats. You choose how much freedom it gets: new chats start in Copilot, which checks with you before risky actions, and Autopilot never asks. Every file it makes lands in a panel where you can preview it.
 
-<!-- Demo GIF goes here -->
+<p align="center">
+  <a href="docs/media/trailer.mp4"><img src="docs/media/demo.webp" width="100%" alt="CommandWork trailer: one request typed into the message box, a permission card, research in the built-in browser, then a Word file, an Excel sheet, slides, a PDF, a dashboard and a website"></a>
+</p>
+
+<p align="center"><sub>The real interface of version 1.1.0, playing a script. The chats, clients, web pages and files in these pictures are sample content.<br><a href="docs/media/trailer.mp4">Watch the trailer in full HD, with music</a></sub></p>
 
 Command Code does the thinking. Models, the agent loop, chat history and credits all come from your installed Command Code, over the [Agent Client Protocol](https://agentclientprotocol.com) (ACP). Everything around it is CommandWork: about 20,000 lines of TypeScript, JavaScript and C# that give the agent a workspace, real hands on your PC, memory, and the guardrails that make it safe to use for real work.
 
 ## What you can do with it
 
 **Work in parallel, without waiting**
+
+<p align="center"><img src="docs/media/parallel.webp" width="100%" alt="Five chats running at once in the sidebar, with a side question open next to the current chat"></p>
+
 - Run several chats at once. Each gets its own Command Code session, so a long research task never blocks a quick question.
 - Switch between chats instantly. Each chat keeps its own state, drafts and browser tabs.
 - Ask a side question about the chat you're in, with pictures, without interrupting it. Side questions are never saved.
 - Group chats into projects with their own folder, files, memory and preferences.
 
 **Watch it work, and step in**
+
+<p align="center"><img src="docs/media/watch.webp" width="100%" alt="A live plan next to the built-in browser, with the browser handed over to you and a Resume agent button"></p>
+
 - A built-in browser in the side panel. The agent browses in its own tab while you watch, and you can take over or hand it back at any point.
 - Control of your Windows desktop apps. The agent reads and operates apps in the background, so you can keep using your PC.
 - A live plan checklist on multi-step work, and a readable list of every step it took.
 
 **Get finished work back**
+
+<p align="center"><img src="docs/media/files.webp" width="100%" alt="Previews of a Word document, an Excel sheet, PowerPoint slides, a PDF, a dashboard and a website in the files panel"></p>
+
 - One click to ask for a Document, Slides, a Spreadsheet, a PDF, a Dashboard or a Website. The tools to make them ship with the app, so you don't need Office or Python.
 - Dashboards and websites come as one HTML file that works offline and is easy to share.
 - A files panel that previews PDFs, Word, Excel and PowerPoint, images, Markdown and HTML, and lets you edit text files in place.
@@ -29,11 +42,17 @@ Command Code does the thinking. Models, the agent loop, chat history and credits
 - Dictate instead of typing, with Windows speech recognition.
 
 **It learns you**
+
+<p align="center"><img src="docs/media/learns.webp" width="100%" alt="A corrected email with the preference it taught, next to the Memory list in Settings"></p>
+
 - Memory: it saves lasting facts about you, your clients and your decisions, and searches past chats when you say "like last time".
 - Taste: it learns your writing preferences from your corrections, per project or everywhere.
 - Suggested next message, one Tab away (optional, since it costs a little usage).
 
 **You stay in control**
+
+<p align="center"><img src="docs/media/control.webp" width="100%" alt="An approval card for deleting files, and the switch between Copilot and Autopilot"></p>
+
 - Two modes. **Copilot**, the default, asks before anything risky: deleting or overwriting, working outside the chat's folder, or changing its own permissions. **Autopilot** never asks. Switch in the message box, or set the default in Settings.
 - In Copilot, the agent can ask once, in one line, for the folders and apps a task needs. Approvals can be remembered per app.
 - Everything the agent can do, and when it asks, is listed in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
