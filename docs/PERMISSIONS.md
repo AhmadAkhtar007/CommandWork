@@ -24,6 +24,7 @@ Two modes. **Autopilot** (the default) is Command Code's `bypass` mode: nothing 
 | Control Windows apps: list windows, screenshot, read the UI, click, type, focus, launch, open | `desktop_windows`, `desktop_snapshot`, `desktop_read_ui`, `desktop_action`, `desktop_control`, `desktop_focus`, `desktop_launch`, `desktop_open` | Apps you block in Settings › Computer control can't be seen or touched; the Pause control stops it |
 | Memory: save, read and forget facts about you | `memory_save`, `memory_read`, `memory_forget` | Settings |
 | Search your past chats | `chats_search` | — |
+| Ask up front for this task's outside folders and apps (one-line card in Copilot) | `request_access` | Allow or Don't allow; lasts for that chat |
 | Save a page as PDF (prints an HTML file in a hidden window) | `save_pdf` | Writes only the PDF path the agent names |
 | Connectors (Notion, Google, etc.) | `mcp__<connector>__*` | Only the connectors you add; Copilot asks only if one is marked risky |
 
@@ -33,6 +34,8 @@ Two modes. **Autopilot** (the default) is Command Code's `bypass` mode: nothing 
 2. Changing files or running programs **outside the chat's folder** (`outside-workspace`).
 3. Anything matching a rule you set to **ask first** (`ask-rule`).
 4. The agent **changing its own permission settings** (`permission-config`).
+
+**Up front, in one line.** Before a task that needs folders outside the chat or connector apps, the agent asks once with `request_access`: "Use Gmail and your Downloads folder for this task?" Allow covers cards 2 and 3 for those for the rest of the chat. Cards 1 and 4 still ask every time. Tasks that stay in the chat's folder get no card. In Autopilot it is allowed at once.
 
 "Always allow" covers a whole app (Files, Programs, or one connector) and can be revoked in Settings › Computer control.
 

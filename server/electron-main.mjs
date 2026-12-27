@@ -18,6 +18,7 @@ import { createResearchBrowser } from './research-browser.mjs';
 import { createBroker } from './broker.mjs';
 import { createPdfPrinter } from './office/print-pdf.mjs';
 import { installSkills } from './office/index.mjs';
+import { findSession } from './acp.mjs';
 import { handleAttachments, handleFiles } from './workspace-files.mjs';
 const browserPort = 40000 + Math.floor(Math.random() * 15000);
 app.commandLine.appendSwitch('remote-debugging-port', String(browserPort));
@@ -81,7 +82,13 @@ async function createWindow() {
       files: fileURLToPath(new URL('./office/mcp.mjs', import.meta.url)),
     },
   });
-  broker = await createBroker({ browser, desktop, getSettings, printPdf: createPdfPrinter(BrowserWindow) });
+  broker = await createBroker({ browser, desktop, getSettings, printPdf: createPdfPrinter(BrowserWindow),
+    requestAccess(owner, input) {
+      const [cwd, sessionId] = JSON.parse(owner);
+      const session = findSession(cwd, sessionId);
+      if (!session) throw new Error('This chat is not open.');
+      return session.requestAccess(input);
+    } });
   /** Only CommandWork's own window, never a page inside it, may call the app. */
   const ownWindow = event => event.sender === window?.webContents && event.senderFrame === event.sender.mainFrame;
 

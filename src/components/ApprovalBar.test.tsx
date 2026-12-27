@@ -33,4 +33,14 @@ describe('approval bar', () => {
     expect(screen.getByText("Wants to change files outside this chat's folder.")).toBeTruthy();
     for (const name of ['Allow for this chat', 'Always allow', 'Reject']) expect(screen.getByRole('button', { name })).toBeTruthy();
   });
+
+  it('asks for a task\'s access in one plain line', () => {
+    setState({ sessionId: 'chat1', permissions: [{ id: -1, title: 'x', options: [], kind: 'access',
+      app: { key: 'access', name: 'CommandWork', type: 'access' }, access: { apps: ['gmail'], folders: ['C:\\Users\\me\\Downloads'] } }] });
+    render(<ApprovalBar />);
+    expect(screen.getByText('Use Gmail and your Downloads folder for this task?')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Always allow' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Allow' }));
+    expect(request).toHaveBeenCalledWith('permission', { chatId: 'chat1', id: -1, optionId: 'chat' });
+  });
 });

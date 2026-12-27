@@ -3,12 +3,15 @@ import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
 import { promisify } from 'node:util';
-import { appFor, isApproved, isHarmless, rememberApproval } from './approvals.mjs';
+import { appFor, grantCovers, isApproved, isHarmless, normalizeAccess, rememberApproval } from './approvals.mjs';
 import { memoryDir } from './memory.mjs';
 import { commandCodeLaunch } from './command-code.mjs';
 import { withOffice } from './office/index.mjs';
 
 const execute = promisify(execFile);
+/** Open chats, so CommandWork's own tools can reach the chat that called them. */
+const live = new Set();
+export const findSession = (cwd, sessionId) => [...live].find(session => session.cwd === cwd && session.sessionId === sessionId);
 
 export class AcpSession extends EventEmitter {
   #child;
@@ -16,6 +19,11 @@ export class AcpSession extends EventEmitter {
   #permissions = new Map();
   /** Apps allowed "for this chat": later requests from them are answered without asking. */
   #chatApps = new Set();
+  /** What the user allowed up front for this chat (request_access): apps and folders outside the chat's folder. */
+  #grant = { apps: [], folders: [] };
+  /** Waiting request_access calls, by their card id (negative, so they never clash with Command Code's ids). */
+  #access = new Map();
+  #nextAccess = -1;
   #nextId = 1;
   #running = false;
   #sessionId;
@@ -34,6 +42,36 @@ export class AcpSession extends EventEmitter {
     this.taste = taste;
     this.launch = launch;
     this.extraDirs = Array.isArray(extraDirs) ? extraDirs.filter(d => typeof d === 'string' && d.trim()) : [];
+    live.add(this);
+  }
+
+  /**
+   * Copilot's one-line access card: the agent names the apps and outside folders a task will need, the user
+   * allows or declines once, and allowed ones stop asking for the rest of the chat. Autopilot allows at once.
+   */
+  requestAccess(input) {
+    const access = normalizeAccess(input, this.cwd);
+    const granted = () => {
+      this.#grant = { apps: [...new Set([...this.#grant.apps, ...access.apps])], folders: [...new Set([...this.#grant.folders, ...access.folders])] };
+      return { granted: true };
+    };
+    if (!access.apps.length && !access.folders.length) return Promise.resolve({ granted: true });
+    if (['bypass', 'bypassPermissions'].includes(this.#modes?.currentModeId)) return Promise.resolve(granted());
+    const id = this.#nextAccess--;
+    const request = {
+      id, key: null, kind: 'access', access, title: 'Access for this task',
+      app: { key: 'access', name: 'CommandWork', type: 'access' },
+      options: [{ optionId: 'allow', name: 'Allow', kind: 'allow_once' }, { optionId: 'deny', name: "Don't allow", kind: 'reject_once' }],
+    };
+    this.#permissions.set(id, request);
+    this.emit('permission', request);
+    return new Promise(resolve => this.#access.set(id, allowed => resolve(allowed ? granted() : { granted: false })));
+  }
+
+  #settleAccess(id, allowed) {
+    this.#access.get(id)?.(allowed);
+    this.#access.delete(id);
+    this.#permissions.delete(id);
   }
 
   get sessionId() {
@@ -216,6 +254,7 @@ export class AcpSession extends EventEmitter {
         prompt: [{ type: 'text', text }, ...pictures.map(({ data, mimeType }) => ({ type: 'image', data, mimeType }))],
       });
     } finally {
+      for (const id of this.#access.keys()) this.#settleAccess(id, false);
       this.#permissions.clear();
       this.#running = false;
     }
@@ -228,6 +267,21 @@ export class AcpSession extends EventEmitter {
   respond(id, choice) {
     const request = this.#permissions.get(id);
     if (!request) return false;
+    if (request.kind === 'access') {
+      const allowed = ['allow', 'chat', 'always'].includes(choice);
+      this.#settleAccess(id, allowed);
+      // Requests already waiting that the new grant covers need no card either.
+      if (allowed) {
+        for (const [otherId, other] of this.#permissions) {
+          const allow = other.params && grantCovers(this.#grant, other.params) && other.options.find(item => item.kind === 'allow_once');
+          if (!allow) continue;
+          this.#send({ id: otherId, result: { outcome: { outcome: 'selected', optionId: allow.optionId } } });
+          this.#permissions.delete(otherId);
+          this.emit('permissionSettled', otherId);
+        }
+      }
+      return true;
+    }
     const kind = { chat: 'allow_once', always: 'allow_once', reject: 'reject_once' }[choice];
     const option = request.options.find(item => item.optionId === choice) ?? (kind && request.options.find(item => item.kind === kind))
       ?? (choice === 'always' ? request.options.find(item => item.kind === 'allow_always') : undefined);
@@ -262,6 +316,7 @@ export class AcpSession extends EventEmitter {
   }
 
   close() {
+    live.delete(this);
     this.#child?.kill();
     this.#fail(new Error('Command Code connection closed.'));
   }
@@ -329,7 +384,7 @@ export class AcpSession extends EventEmitter {
       }
       const app = appFor(params.toolCall);
       const key = app?.key ?? null;
-      if (isApproved(key) || this.#chatApps.has(key) || isHarmless(params)) {
+      if (isApproved(key) || this.#chatApps.has(key) || isHarmless(params) || grantCovers(this.#grant, params)) {
         const allow = options.find(o => o.kind === 'allow_once') ?? options.find(o => o.kind === 'allow_always');
         if (allow) { this.#send({ id, result: { outcome: { outcome: 'selected', optionId: allow.optionId } } }); return; }
       }
@@ -342,6 +397,7 @@ export class AcpSession extends EventEmitter {
         toolCall: params.toolCall ?? null,
         options,
       };
+      Object.defineProperty(request, 'params', { value: params, enumerable: false });
       this.#permissions.set(id, request);
       this.emit('permission', request);
       return;
@@ -369,12 +425,14 @@ export class AcpSession extends EventEmitter {
   }
 
   #cancelPermission(id) {
+    if (this.#access.has(id)) { this.#settleAccess(id, false); return; }
     this.#send({ id, result: { outcome: { outcome: 'cancelled' } } });
     this.#permissions.delete(id);
   }
 
   #fail(error) {
     this.#sessionId = undefined;
+    for (const id of this.#access.keys()) this.#settleAccess(id, false);
     this.#permissions.clear();
     for (const pending of this.#pending.values()) {
       clearTimeout(pending.timer);
