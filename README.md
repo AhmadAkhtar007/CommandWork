@@ -77,6 +77,8 @@ The full design, with the decisions and their tradeoffs, is in [docs/ARCHITECTUR
 
 ## Credits
 
+Created and directed by **Ahmad Akhtar**. Built with AI: **Claude** (primary), **Gemini** (secondary) and **Codex** (original base).
+
 - [Command Code](https://commandcode.ai) is the agent CommandWork runs on. CommandWork is an independent project, not affiliated with Command Code.
 - The Windows desktop-control and dictation helpers, and the browser tab bookkeeping, are adapted from [OpenWork](https://github.com/different-ai/openwork) by Different AI, under the MIT license. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Browser actions use Microsoft's [Playwright MCP](https://github.com/microsoft/playwright-mcp).
