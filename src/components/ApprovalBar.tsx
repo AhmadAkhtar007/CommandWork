@@ -19,6 +19,15 @@ function sentence(request: PermissionRequest, label: string) {
   return `Wants to use ${label}.`;
 }
 
+/** "Gmail, Excel and your Downloads folder": plain names, joined the way people say them. */
+function accessList(access: { apps: string[]; folders: string[] }) {
+  const names = [
+    ...access.apps.map(app => connectorInfo(app).label),
+    ...access.folders.map(folder => `your ${folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder} folder`),
+  ];
+  return names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0] ?? '';
+}
+
 /** The pending approval, shown above the message box. One answer covers everything that app does. */
 export function ApprovalBar() {
   const { permissions, newDraft } = useAppState();
@@ -34,6 +43,19 @@ export function ApprovalBar() {
     void respondPermission(request.id, choice);
   };
   const pill = 'h-8 rounded-full px-4 text-xs font-medium transition-colors disabled:opacity-40';
+
+  if (request.kind === 'access' && request.access) return (
+    <div role="alertdialog" aria-label="Access for this task"
+      className="cw-fade mb-2 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border-strong bg-card px-4 py-3 shadow-lg shadow-black/40">
+      <p className="min-w-0 flex-1 truncate text-[13px] text-text">Use {accessList(request.access)} for this task?</p>
+      <div className="flex shrink-0 items-center gap-2">
+        <button type="button" disabled={busy} onClick={() => answer('reject')}
+          className={cn(pill, 'bg-white/[0.08] text-text hover:bg-white/[0.14]')}>Don't allow</button>
+        <button type="button" disabled={busy} onClick={() => answer('chat')}
+          className={cn(pill, 'bg-text text-canvas hover:opacity-90')}>Allow</button>
+      </div>
+    </div>
+  );
 
   return (
     <div role="alertdialog" aria-label={`${info.label} needs your approval`}

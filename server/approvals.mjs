@@ -28,8 +28,8 @@ export function appFor(toolCall) {
 }
 export const approvalKey = toolCall => appFor(toolCall)?.key ?? null;
 
-/** CommandWork's own tools (browser, desktop and memory) run without asking; desktop control stays behind its Pause control. */
-const builtIn = key => /^app:commandwork_(browser|desktop|memory)$/i.test(key);
+/** CommandWork's own tools (browser, desktop, memory and files) run without asking; desktop control stays behind its Pause control. */
+const builtIn = key => /^app:commandwork_(browser|desktop|memory|files)$/i.test(key);
 
 export function isApproved(key) {
   return Boolean(key) && (builtIn(key) || load().has(key));
@@ -59,4 +59,44 @@ export function rememberApproval(key) {
   if (!key || load().has(key)) return;
   allowed.add(key);
   void atomic(file, JSON.stringify([...allowed])).catch(() => {});
+}
+
+/**
+ * Copilot's up-front access: before a task the agent asks once for the apps and outside folders it expects to need.
+ * What you allow covers that chat's later requests for them. Deletes and permission changes still ask every time.
+ */
+export function normalizeAccess(input, cwd) {
+  const list = value => (Array.isArray(value) ? value : []).filter(item => typeof item === 'string' && item.trim()).map(item => item.trim()).slice(0, 12);
+  const apps = [...new Set(list(input?.apps))];
+  const folders = [...new Set(list(input?.folders).filter(folder => path.isAbsolute(folder)).map(folder => path.resolve(folder)))]
+    .filter(folder => !isInside(folder, cwd));
+  return { apps, folders };
+}
+
+export const isInside = (target, folder) => {
+  if (!folder) return false;
+  const relative = path.relative(folder, path.resolve(target));
+  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
+};
+
+/** Every path a permission request names: its locations and the usual path fields of its input. */
+function pathsOf(toolCall) {
+  const input = toolCall?.rawInput ?? {};
+  return [
+    ...(Array.isArray(toolCall?.locations) ? toolCall.locations.map(location => location?.path) : []),
+    input.path, input.file_path, input.filePath, input.cwd, input.directory,
+  ].filter(item => typeof item === 'string' && path.isAbsolute(item));
+}
+
+export function grantCovers(grant, params) {
+  const risk = params?._meta?.risk?.kind;
+  if (risk === 'outside-workspace') {
+    const paths = pathsOf(params.toolCall);
+    return paths.length > 0 && paths.every(item => grant.folders.some(folder => isInside(item, folder)));
+  }
+  if (risk === 'ask-rule') {
+    const app = appFor(params.toolCall);
+    return app?.type === 'connector' && grant.apps.some(name => name.toLowerCase() === app.name.toLowerCase());
+  }
+  return false;
 }

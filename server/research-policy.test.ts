@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -10,6 +10,16 @@ function hooks() {
   policy({ hooks: (h: typeof registered) => { registered = h; }, setActiveTools: () => {}, getAllTools: () => [] } as never);
   return registered;
 }
+
+describe('tools', () => {
+  it('lets the agent open skills and use every CommandWork file tool', () => {
+    const source = readFileSync(path.join(import.meta.dirname, 'office', 'mcp.mjs'), 'utf8');
+    const tools = [...source.matchAll(/registerTool\('([a-z_]+)'/g)].map(match => 'mcp__commandwork_files__' + match[1]);
+    expect(tools.length).toBeGreaterThan(1);
+    for (const toolName of ['activate_skill', ...tools]) expect(hooks().beforeToolCall({ toolName })).toBeUndefined();
+    expect(hooks().beforeToolCall({ toolName: 'cron_create' })).toMatchObject({ block: true });
+  });
+});
 
 describe('system prompt', () => {
   afterEach(() => { delete process.env.COMMANDWORK_HELPER; delete process.env.COMMANDWORK_GLOBAL_MEMORY; });

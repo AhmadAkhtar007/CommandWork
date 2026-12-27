@@ -1,4 +1,5 @@
 {
+  "ignorePatterns": ["server/office/skills/commandwork-dashboard/chart.js"],
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "oxc"],
   "rules": {

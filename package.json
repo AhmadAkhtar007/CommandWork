@@ -12,7 +12,7 @@
   "scripts": {
     "dev": "node server/dev.mjs",
     "dev:desktop": "node server/dev.mjs --desktop",
-    "build": "node server/desktop-use/build.mjs && node server/dictation/build.mjs && tsc -b && vite build",
+    "build": "node server/desktop-use/build.mjs && node server/office/build.mjs && node server/dictation/build.mjs && tsc -b && vite build",
     "typecheck": "tsc -b",
     "test": "vitest run && node --test \"server/**/*.test.mjs\"",
     "test:desktop": "node --test server/desktop.live.mjs",

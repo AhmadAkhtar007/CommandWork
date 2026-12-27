@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 // Session-only CommandWork integration, using CommandCode's supported ModApi.
-const supported = /^(web_search|web_fetch|read_file|write_file|edit_file|search_tools|codemode|todo_write|powershell|run_command|grep|glob|mcp__commandwork_desktop__desktop_(windows|focus|launch|open|read_ui|control|snapshot|action)|mcp__commandwork_memory__(memory_(save|read|forget)|chats_search)|mcp__commandwork_browser__browser_(tabs|navigate|navigate_back|snapshot|evaluate|click|type|fill_form|press_key|select_option|hover|drag|wait_for|take_screenshot|find))$/;
+const supported = /^(web_search|web_fetch|read_file|write_file|edit_file|search_tools|codemode|todo_write|activate_skill|powershell|run_command|grep|glob|mcp__commandwork_desktop__desktop_(windows|focus|launch|open|read_ui|control|snapshot|action)|mcp__commandwork_memory__(memory_(save|read|forget)|chats_search)|mcp__commandwork_files__(save_pdf|request_access)|mcp__commandwork_browser__browser_(tabs|navigate|navigate_back|snapshot|evaluate|click|type|fill_form|press_key|select_option|hover|drag|wait_for|take_screenshot|find))$/;
 export default function (cmd) {
   let wantsScreenshot = false;
   let connectors: string[] = [];

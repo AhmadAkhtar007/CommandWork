@@ -16,6 +16,9 @@ import { createChatRouter } from './chat-router.mjs';
 import { mkdir } from 'node:fs/promises';
 import { createResearchBrowser } from './research-browser.mjs';
 import { createBroker } from './broker.mjs';
+import { createPdfPrinter } from './office/print-pdf.mjs';
+import { installSkills } from './office/index.mjs';
+import { findSession } from './acp.mjs';
 import { handleAttachments, handleFiles } from './workspace-files.mjs';
 const browserPort = 40000 + Math.floor(Math.random() * 15000);
 app.commandLine.appendSwitch('remote-debugging-port', String(browserPort));
@@ -76,9 +79,19 @@ async function createWindow() {
     scripts: {
       browser: fileURLToPath(new URL('./browser-mcp.mjs', import.meta.url)),
       desktop: fileURLToPath(new URL('./desktop-use/mcp.mjs', import.meta.url)),
+      files: fileURLToPath(new URL('./office/mcp.mjs', import.meta.url)),
     },
   });
-  broker = await createBroker({ browser, desktop, getSettings });
+  const print = createPdfPrinter(BrowserWindow);
+  /** The open chat a broker request came from. */
+  const chatOf = owner => {
+    const session = findSession(...JSON.parse(owner));
+    if (!session) throw new Error('This chat is not open.');
+    return session;
+  };
+  broker = await createBroker({ browser, desktop, getSettings,
+    printPdf: (owner, input) => chatOf(owner).writeFile(String(input?.pdf), () => print(input)),
+    requestAccess: (owner, input) => chatOf(owner).requestAccess(input) });
   /** Only CommandWork's own window, never a page inside it, may call the app. */
   const ownWindow = event => event.sender === window?.webContents && event.senderFrame === event.sender.mainFrame;
 
@@ -169,6 +182,8 @@ if (!app.requestSingleInstanceLock()) {
 } else {
 app.on('second-instance',()=>{if(window){if(window.isMinimized())window.restore();window.focus();}});
 app.whenReady().then(async () => {
+  // The document skills ride along with the app; refresh them so they match the bundled officecli.
+  try { installSkills(); } catch (error) { console.error('Could not install document skills:', error); }
   await createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) void createWindow();

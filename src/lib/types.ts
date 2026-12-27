@@ -51,9 +51,12 @@ export interface PermissionRequest {
   } | null;
   options: PermissionOption[];
   /** The app this request belongs to; one approval covers all it does. */
-  app?: { key: string; name: string; type: 'connector' | 'files' | 'programs' | 'other' } | null;
+  app?: { key: string; name: string; type: 'connector' | 'files' | 'programs' | 'other' | 'access' } | null;
   /** Why Command Code thinks it is risky, e.g. destructive-command or outside-workspace. */
   risk?: string;
+  /** Copilot's up-front access card: what the agent asked for before starting. */
+  kind?: 'access';
+  access?: { apps: string[]; folders: string[] };
 }
 
 export interface PlanEntry {

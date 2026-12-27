@@ -42,3 +42,15 @@ OpenWork browser tab registry (server/browser-tabs.mjs), from Different AI's Ope
 Windows Desktop Use driver and C# helper are adapted from Different AI OpenWork and distributed under licenses/OPENWORK-LICENSE.
 
 Windows dictation helper (server/dictation) is adapted from Different AI OpenWork and distributed under licenses/OPENWORK-DICTATION-LICENSE.
+
+---
+
+OfficeCLI v1.0.165 (server/office/officecli.exe, fetched at build time) and the skills in server/office/skills/officecli* are from iOfficeAI OfficeCLI, https://github.com/iOfficeAI/OfficeCLI, licensed under the Apache License 2.0 (licenses/OFFICECLI-LICENSE, notice in licenses/OFFICECLI-NOTICE). CommandWork changed each skill's Setup section to say officecli is bundled and must not be installed.
+
+---
+
+server/office/skills/commandwork-dashboard/SKILL.md is adapted from the build-dashboard skill in Anthropic's knowledge-work-plugins, https://github.com/anthropics/knowledge-work-plugins (revision cda82fc853026cda5cfac488ea6d931cf5c89859), Apache License 2.0 (licenses/ANTHROPIC-DATA-PLUGIN-LICENSE). CommandWork added its own rules, replaced the CDN scripts with a bundled library, and changed the chart sizing and styles.
+
+server/office/skills/commandwork-website/SKILL.md is adapted from the frontend-design skill in https://github.com/anthropics/skills (revision 719bc4d770751e89b8937629f83a2f87bcdef070), Apache License 2.0 (licenses/ANTHROPIC-FRONTEND-DESIGN-LICENSE). CommandWork added its own rules at the top.
+
+server/office/skills/commandwork-dashboard/chart.js is Chart.js 4.5.1, https://www.chartjs.org, MIT License (licenses/CHARTJS-LICENSE).
