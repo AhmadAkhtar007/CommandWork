@@ -198,10 +198,12 @@ export function createResearchBrowser({ window, createView, openExternal, browse
     const existing = sessionId && owners.get(ownerKey(cwd, sessionId));
     const binding = existing || { partition: 'commandwork-research-' + randomUUID(), token: randomUUID() };
     const tab = existing ? null : await createResearchTab(binding.partition);
-    const { browser: script, desktop: desktopScript } = scripts;
+    const { browser: script, desktop: desktopScript, files: filesScript } = scripts;
     return {
       servers: [{ name: 'commandwork_browser', command: 'node',
         args: [process.platform === 'win32' ? '"' + script + '"' : script, 'http://127.0.0.1:' + browserPort, brokerUrl(), binding.token], env: [] },
+        ...(filesScript ? [{ name: 'commandwork_files', command: 'node',
+          args: [process.platform === 'win32' ? '"' + filesScript + '"' : filesScript, brokerUrl(), binding.token], env: [] }] : []),
         ...(process.platform === 'win32' ? [{ name: 'commandwork_desktop', command: 'node',
           args: ['"' + desktopScript + '"', brokerUrl(), binding.token], env: [] }] : [])],
       commit(id) {

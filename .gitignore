@@ -29,3 +29,4 @@ release
 # Built from source by server/*/build.mjs
 server/desktop-use/desktop-use.exe
 server/dictation/dictation.exe
+server/office/officecli.exe

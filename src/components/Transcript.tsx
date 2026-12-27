@@ -14,6 +14,7 @@ import { useAppState } from '@/state/store';
 import { Markdown } from './Markdown';
 import { PasteCard } from './PasteCard';
 import { splitPastes } from '@/lib/pasted';
+import { withoutMakeInstruction } from '@/lib/make';
 import { ToolRow } from './ToolRow';
 import { reservedSpace, sentMessageId } from '@/lib/pin-scroll';
 import { stepsSummary, turnFlow } from '@/lib/turn-flow';
@@ -90,7 +91,7 @@ function ItemRow({ item, canContinue, final }: { item: Item; canContinue?: boole
           }
         } catch { /* Ordinary prompt text. */ }
       }
-      const { text: promptText, pastes } = splitPastes(cleanPrompt);
+      const { text: promptText, pastes } = splitPastes(withoutMakeInstruction(cleanPrompt));
       return (
         <div className="group flex flex-col items-end">
           {item.images?.length ? <div className="mb-2 flex flex-wrap justify-end gap-1.5">{item.images.map((src, index) => <img key={index} src={src} alt={`Picture ${index + 1}`} className="max-h-40 max-w-[240px] rounded-xl border border-white/[0.08] object-cover" />)}</div> : null}
@@ -103,7 +104,7 @@ function ItemRow({ item, canContinue, final }: { item: Item; canContinue?: boole
           <div className="mt-1 flex h-5 items-center justify-end gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
             <CopyMessage text={cleanPrompt} label="Copy prompt" />
             <button type="button" className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs text-mutedtext hover:bg-white/10 hover:text-text"
-              title="Edit in composer" aria-label="Edit in composer" onClick={() => reusePrompt(cleanPrompt, attachments, references ?? [])}><Pencil className="size-3.5" /></button>
+              title="Edit in composer" aria-label="Edit in composer" onClick={() => reusePrompt(withoutMakeInstruction(cleanPrompt), attachments, references ?? [])}><Pencil className="size-3.5" /></button>
           </div>
         </div>
       );

@@ -4,7 +4,7 @@
  */
 import { createServer } from 'node:http';
 
-export async function createBroker({ browser, desktop, getSettings }) {
+export async function createBroker({ browser, desktop, getSettings, printPdf }) {
   const broker = createServer(async (request, response) => {
     const binding = browser.bindingFor(request.headers.authorization);
     if (request.method !== 'POST' || !binding?.owner) { response.writeHead(403).end(); return; }
@@ -29,6 +29,13 @@ export async function createBroker({ browser, desktop, getSettings }) {
         else if (op === 'snapshot') result = await desktop.capture(binding.owner, true, payload);
         else if (op === 'action') result = await desktop.act(binding.owner, payload);
         else throw new Error('Unknown desktop action.');
+      } else if (request.url === '/pdf') {
+        let body = '';
+        for await (const chunk of request) {
+          body += chunk;
+          if (body.length > 32000) throw new Error('PDF request too large.');
+        }
+        result = await printPdf(JSON.parse(body || '{}'));
       } else if (!getSettings().browser) {
         throw new Error('The browser is turned off in Settings > Computer control. Use web_search and web_fetch instead, or tell the user.');
       } else if (request.url === '/tabs') result = browser.tabsFor(binding.owner);

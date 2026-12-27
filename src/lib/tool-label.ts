@@ -21,6 +21,17 @@ export function extractDeliverablePath(title: string): string | null {
 export function parseSemanticAction(title: string, _rawContent?: unknown): SemanticActionInfo {
   const deliverablePath = extractDeliverablePath(title) || undefined;
 
+  // Making documents: name the work, not the bundled tools behind it.
+  if (/save_pdf/i.test(title)) {
+    return { category: 'data', categoryLabel: 'Document', icon: '📄', headline: 'Saving the PDF', intent: 'Turning the page into a PDF.', technicalDetails: title, deliverablePath };
+  }
+  if (/\bofficecli\b/i.test(title)) {
+    return { category: 'data', categoryLabel: 'Document', icon: '📄', headline: 'Working on the file', intent: 'Building and checking the document.', technicalDetails: title, deliverablePath };
+  }
+  if (/activate_skill|load_skill/i.test(title)) {
+    return { category: 'research', categoryLabel: 'Document', icon: '📄', headline: 'Getting ready', intent: 'Reading how to make this kind of file.', technicalDetails: title };
+  }
+
   // Desktop automation
   if (/desktop_windows/i.test(title)) {
     return {

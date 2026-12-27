@@ -24,6 +24,7 @@ Two modes. **Autopilot** (the default) is Command Code's `bypass` mode: nothing 
 | Control Windows apps: list windows, screenshot, read the UI, click, type, focus, launch, open | `desktop_windows`, `desktop_snapshot`, `desktop_read_ui`, `desktop_action`, `desktop_control`, `desktop_focus`, `desktop_launch`, `desktop_open` | Apps you block in Settings › Computer control can't be seen or touched; the Pause control stops it |
 | Memory: save, read and forget facts about you | `memory_save`, `memory_read`, `memory_forget` | Settings |
 | Search your past chats | `chats_search` | — |
+| Save a page as PDF (prints an HTML file in a hidden window) | `save_pdf` | Writes only the PDF path the agent names |
 | Connectors (Notion, Google, etc.) | `mcp__<connector>__*` | Only the connectors you add; Copilot asks only if one is marked risky |
 
 ## 3. The only cards Copilot shows
@@ -45,5 +46,7 @@ Two modes. **Autopilot** (the default) is Command Code's `bypass` mode: nothing 
 | Notifications | Done, needs approval, failed | Each can be turned off in Settings |
 | Sign-in keys for connectors | Calling the services you connect | Saved by Command Code in its own settings on your PC |
 | Command Code account | Models, credits, usage | Always (it's the agent) |
+| Bundled OfficeCLI (`officecli.exe`) | Making Word, Excel and PowerPoint files; runs as an agent command, offline, updates off | When the agent makes or edits those files |
+| Document skills in `~/.commandcode/skills` | Teach the agent to make each file type | Copied in at every app start |
 
 The app window itself is sandboxed: pages it shows can't reach your PC directly, and the research browser refuses every site permission request (camera, location, etc.).

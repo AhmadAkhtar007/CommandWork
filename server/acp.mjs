@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { appFor, isApproved, isHarmless, rememberApproval } from './approvals.mjs';
 import { memoryDir } from './memory.mjs';
 import { commandCodeLaunch } from './command-code.mjs';
+import { withOffice } from './office/index.mjs';
 
 const execute = promisify(execFile);
 
@@ -84,7 +85,7 @@ export class AcpSession extends EventEmitter {
         : [...baseArgs, ...extraArgs];
       const child = spawn(command, args, {
         cwd: this.cwd,
-        env: { ...process.env, COMMANDCODE_SKIP_UPDATES: '1', COMMANDWORK_WORKSPACE_KIND: this.workspaceKind, COMMANDWORK_WORKSPACE_PATH: this.cwd, COMMANDWORK_GLOBAL_TASTE: this.taste.global || "", COMMANDWORK_PROJECT_TASTE: this.taste.project || "", COMMANDWORK_TASTE_LEARNER: this.taste.learner ? "1" : "", COMMANDWORK_HELPER: this.taste.helper || "",
+        env: { ...withOffice(process.env), COMMANDCODE_SKIP_UPDATES: '1', COMMANDWORK_WORKSPACE_KIND: this.workspaceKind, COMMANDWORK_WORKSPACE_PATH: this.cwd, COMMANDWORK_GLOBAL_TASTE: this.taste.global || "", COMMANDWORK_PROJECT_TASTE: this.taste.project || "", COMMANDWORK_TASTE_LEARNER: this.taste.learner ? "1" : "", COMMANDWORK_HELPER: this.taste.helper || "",
           COMMANDWORK_GLOBAL_MEMORY: this.taste.memory?.shared ? memoryDir('global') : "",
           COMMANDWORK_PROJECT_MEMORY: (this.taste.memory && memoryDir('project', this.taste.memory.projectId)) || "" },
         stdio: ['pipe', 'pipe', 'pipe'],

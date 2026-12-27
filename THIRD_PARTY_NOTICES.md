@@ -42,3 +42,7 @@ OpenWork browser tab registry (server/browser-tabs.mjs), from Different AI's Ope
 Windows Desktop Use driver and C# helper are adapted from Different AI OpenWork and distributed under licenses/OPENWORK-LICENSE.
 
 Windows dictation helper (server/dictation) is adapted from Different AI OpenWork and distributed under licenses/OPENWORK-DICTATION-LICENSE.
+
+---
+
+OfficeCLI v1.0.165 (server/office/officecli.exe, fetched at build time) and the skills in server/office/skills/officecli* are from iOfficeAI OfficeCLI, https://github.com/iOfficeAI/OfficeCLI, licensed under the Apache License 2.0 (licenses/OFFICECLI-LICENSE, notice in licenses/OFFICECLI-NOTICE). CommandWork changed each skill's Setup section to say officecli is bundled and must not be installed.
