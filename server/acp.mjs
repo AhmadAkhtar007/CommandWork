@@ -1,9 +1,11 @@
 import { EventEmitter } from 'node:events';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
 import { promisify } from 'node:util';
-import { appFor, grantCovers, isApproved, isHarmless, normalizeAccess, rememberApproval } from './approvals.mjs';
+import { appFor, grantCovers, isApproved, isHarmless, isInside, normalizeAccess, rememberApproval } from './approvals.mjs';
 import { memoryDir } from './memory.mjs';
 import { commandCodeLaunch } from './command-code.mjs';
 import { withOffice } from './office/index.mjs';
@@ -24,6 +26,8 @@ export class AcpSession extends EventEmitter {
   /** Waiting request_access calls, by their card id (negative, so they never clash with Command Code's ids). */
   #access = new Map();
   #nextAccess = -1;
+  /** Files CommandWork's own tools wrote for this chat, which they may write again. */
+  #made = new Set();
   #nextId = 1;
   #running = false;
   #sessionId;
@@ -56,7 +60,7 @@ export class AcpSession extends EventEmitter {
       return { granted: true };
     };
     if (!access.apps.length && !access.folders.length) return Promise.resolve({ granted: true });
-    if (['bypass', 'bypassPermissions'].includes(this.#modes?.currentModeId)) return Promise.resolve(granted());
+    if (this.#autopilot) return Promise.resolve(granted());
     const id = this.#nextAccess--;
     const request = {
       id, key: null, kind: 'access', access, title: 'Access for this task',
@@ -64,8 +68,28 @@ export class AcpSession extends EventEmitter {
       options: [{ optionId: 'allow', name: 'Allow', kind: 'allow_once' }, { optionId: 'deny', name: "Don't allow", kind: 'reject_once' }],
     };
     this.#permissions.set(id, request);
+    const answer = new Promise(resolve => this.#access.set(id, allowed => resolve(allowed ? granted() : { granted: false })));
     this.emit('permission', request);
-    return new Promise(resolve => this.#access.set(id, allowed => resolve(allowed ? granted() : { granted: false })));
+    return answer;
+  }
+
+  get #autopilot() {
+    return ['bypass', 'bypassPermissions'].includes(this.#modes?.currentModeId);
+  }
+
+  /** Runs one of CommandWork's own file writes. In Copilot it stays in allowed folders and never replaces a file this chat didn't make. */
+  async writeFile(file, write) {
+    const target = path.resolve(file);
+    const key = target.toLowerCase();
+    if (!this.#autopilot) {
+      if (![this.cwd, ...this.extraDirs, ...this.#grant.folders].some(folder => isInside(target, folder))) {
+        throw new Error("That folder is outside this chat's folder. Call request_access for it first, or save in this chat's folder.");
+      }
+      if (existsSync(target) && !this.#made.has(key)) throw new Error('A file with that name is already there. Save under a new name.');
+    }
+    const result = await write();
+    this.#made.add(key);
+    return result;
   }
 
   #settleAccess(id, allowed) {

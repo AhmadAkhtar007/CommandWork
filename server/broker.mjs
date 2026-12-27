@@ -42,7 +42,7 @@ export async function createBroker({ browser, desktop, getSettings, printPdf, re
           body += chunk;
           if (body.length > 32000) throw new Error('PDF request too large.');
         }
-        result = await printPdf(JSON.parse(body || '{}'));
+        result = await printPdf(binding.owner, JSON.parse(body || '{}'));
       } else if (!getSettings().browser) {
         throw new Error('The browser is turned off in Settings > Computer control. Use web_search and web_fetch instead, or tell the user.');
       } else if (request.url === '/tabs') result = browser.tabsFor(binding.owner);

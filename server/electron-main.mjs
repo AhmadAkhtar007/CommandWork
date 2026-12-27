@@ -82,13 +82,16 @@ async function createWindow() {
       files: fileURLToPath(new URL('./office/mcp.mjs', import.meta.url)),
     },
   });
-  broker = await createBroker({ browser, desktop, getSettings, printPdf: createPdfPrinter(BrowserWindow),
-    requestAccess(owner, input) {
-      const [cwd, sessionId] = JSON.parse(owner);
-      const session = findSession(cwd, sessionId);
-      if (!session) throw new Error('This chat is not open.');
-      return session.requestAccess(input);
-    } });
+  const print = createPdfPrinter(BrowserWindow);
+  /** The open chat a broker request came from. */
+  const chatOf = owner => {
+    const session = findSession(...JSON.parse(owner));
+    if (!session) throw new Error('This chat is not open.');
+    return session;
+  };
+  broker = await createBroker({ browser, desktop, getSettings,
+    printPdf: (owner, input) => chatOf(owner).writeFile(String(input?.pdf), () => print(input)),
+    requestAccess: (owner, input) => chatOf(owner).requestAccess(input) });
   /** Only CommandWork's own window, never a page inside it, may call the app. */
   const ownWindow = event => event.sender === window?.webContents && event.senderFrame === event.sender.mainFrame;
 

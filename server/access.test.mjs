@@ -1,5 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { AcpSession } from './acp.mjs';
 import { grantCovers, normalizeAccess } from './approvals.mjs';
 
@@ -42,5 +45,21 @@ test('nothing outside the chat means no card', async () => {
   session.on('permission', () => { shown = true; });
   assert.deepEqual(await session.requestAccess({ folders: [chat] }), { granted: true });
   assert.equal(shown, false);
+  session.close();
+});
+
+test('in Copilot a PDF stays in allowed folders and never replaces a file the chat did not make', async () => {
+  const folder = mkdtempSync(path.join(os.tmpdir(), 'cw-write-'));
+  const outsideFolder = mkdtempSync(path.join(os.tmpdir(), 'cw-outside-'));
+  const session = new AcpSession(folder, {});
+  const save = (dir, name) => session.writeFile(path.join(dir, name), async () => { writeFileSync(path.join(dir, name), 'pdf'); return 'saved'; });
+  writeFileSync(path.join(folder, 'theirs.pdf'), 'theirs');
+  await assert.rejects(save(folder, 'theirs.pdf'), /already there/);
+  assert.equal(await save(folder, 'mine.pdf'), 'saved');
+  assert.equal(await save(folder, 'mine.pdf'), 'saved');
+  await assert.rejects(save(outsideFolder, 'a.pdf'), /request_access/);
+  session.on('permission', card => session.respond(card.id, 'chat'));
+  await session.requestAccess({ folders: [outsideFolder] });
+  assert.equal(await save(outsideFolder, 'a.pdf'), 'saved');
   session.close();
 });

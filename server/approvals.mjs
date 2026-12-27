@@ -73,7 +73,7 @@ export function normalizeAccess(input, cwd) {
   return { apps, folders };
 }
 
-const isInside = (target, folder) => {
+export const isInside = (target, folder) => {
   if (!folder) return false;
   const relative = path.relative(folder, path.resolve(target));
   return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));

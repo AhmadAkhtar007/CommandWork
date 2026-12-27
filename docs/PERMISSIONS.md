@@ -25,7 +25,7 @@ Two modes. **Autopilot** (the default) is Command Code's `bypass` mode: nothing 
 | Memory: save, read and forget facts about you | `memory_save`, `memory_read`, `memory_forget` | Settings |
 | Search your past chats | `chats_search` | — |
 | Ask up front for this task's outside folders and apps (one-line card in Copilot) | `request_access` | Allow or Don't allow; lasts for that chat |
-| Save a page as PDF (prints an HTML file in a hidden window) | `save_pdf` | Writes only the PDF path the agent names |
+| Save a page as PDF (prints an HTML file in a hidden window) | `save_pdf` | In Copilot: only in this chat's folder or ones you allowed, and never over a file the chat didn't make |
 | Connectors (Notion, Google, etc.) | `mcp__<connector>__*` | Only the connectors you add; Copilot asks only if one is marked risky |
 
 ## 3. The only cards Copilot shows
