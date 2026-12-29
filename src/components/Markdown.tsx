@@ -1,7 +1,7 @@
 import { Check, Code2, Copy, Eye, Globe } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { memo, useEffect, useId, useMemo, useState } from 'react';
 import type * as React from 'react';
-import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
+import ReactMarkdown, { defaultUrlTransform, type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { isNative } from '@/lib/bridge';
 import { setState } from '@/state/store';
@@ -255,40 +255,43 @@ function SourcePills({ sources }: { sources: Source[] }) {
   );
 }
 
-export function Markdown({ text, className, workspaceLinks = false, sourcePills = false }: { text: string; className?: string; workspaceLinks?: boolean; sourcePills?: boolean }) {
+// Memoised so a streaming reply re-formats only itself, not every earlier answer in the chat.
+export const Markdown = memo(function Markdown({ text, className, workspaceLinks = false, sourcePills = false }: { text: string; className?: string; workspaceLinks?: boolean; sourcePills?: boolean }) {
   const { body, sources } = sourcePills ? splitSources(text) : { body: text, sources: [] };
+  // Kept stable: new functions here would make React rebuild every code block, diagram and link on each update.
+  const components = useMemo<Components>(() => ({
+    a({ children, href }) {
+      const target = workspaceLinks && isNative && href ? fileTarget(href) : null;
+      return target
+        ? <button type="button" className="inline underline decoration-dotted underline-offset-4"
+          onClick={() => setState({ workspaceOpen: true, selectedArtifact: target })}>{children}</button>
+        : <a href={href ? defaultUrlTransform(href) : undefined} target="_blank" rel="noreferrer"
+          onClick={event => {
+            // Web links open in the panel's browser; Ctrl/Cmd-click still goes to the system browser.
+            if (!isNative || !href || !/^https?:\/\//i.test(href) || event.ctrlKey || event.metaKey) return;
+            event.preventDefault();
+            setState({ workspaceOpen: true, pendingUrl: href });
+          }}>{children}</a>;
+    },
+    pre({ children }) {
+      const { language, code } = fromPre(children);
+      if (language.toLowerCase() === 'mermaid') return <MermaidBlock code={code} />;
+      return <CodeBlock language={language} code={code} />;
+    },
+    code({ children }) {
+      return <code>{children}</code>;
+    },
+  }), [workspaceLinks]);
   return (
     <div className={cn('cw-md', className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         urlTransform={(url, key) => workspaceLinks && key === 'href' && fileTarget(url) ? url : defaultUrlTransform(url)}
-        components={{
-          a({ children, href }) {
-            const target = workspaceLinks && isNative && href ? fileTarget(href) : null;
-            return target
-              ? <button type="button" className="inline underline decoration-dotted underline-offset-4"
-                onClick={() => setState({ workspaceOpen: true, selectedArtifact: target })}>{children}</button>
-              : <a href={href ? defaultUrlTransform(href) : undefined} target="_blank" rel="noreferrer"
-                onClick={event => {
-                  // Web links open in the panel's browser; Ctrl/Cmd-click still goes to the system browser.
-                  if (!isNative || !href || !/^https?:\/\//i.test(href) || event.ctrlKey || event.metaKey) return;
-                  event.preventDefault();
-                  setState({ workspaceOpen: true, pendingUrl: href });
-                }}>{children}</a>;
-          },
-          pre({ children }) {
-            const { language, code } = fromPre(children);
-            if (language.toLowerCase() === 'mermaid') return <MermaidBlock code={code} />;
-            return <CodeBlock language={language} code={code} />;
-          },
-          code({ children }) {
-            return <code>{children}</code>;
-          },
-        }}
+        components={components}
       >
         {body}
       </ReactMarkdown>
       {sources.length > 0 && <SourcePills sources={sources} />}
     </div>
   );
-}
+});

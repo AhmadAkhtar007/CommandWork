@@ -1,18 +1,17 @@
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 export async function scanDocuments(root, prefix = '', depth = 0) {
-  const result = new Map();
-  for (const entry of await readdir(path.join(root, prefix), { withFileTypes: true }).catch(() => [])) {
-    if (entry.name.startsWith('.') || ['node_modules','dist','build','vendor'].includes(entry.name)) continue;
+  const entries = await readdir(path.join(root, prefix), { withFileTypes: true }).catch(() => []);
+  // Checked side by side: one at a time takes seconds in a folder with thousands of files, and every message waits for it.
+  const found = await Promise.all(entries.map(async entry => {
+    if (entry.name.startsWith('.') || ['node_modules','dist','build','vendor'].includes(entry.name)) return [];
     const file = path.join(prefix, entry.name);
-    if (entry.isDirectory()) for (const [key,value] of await scanDocuments(root,file,depth+1)) result.set(key,value);
-    else if (entry.isFile()) {
-      const info = await stat(path.join(root,file)).catch(() => null);
-      if (!info) continue;
-      result.set(file, `${info.mtimeMs}:${info.size}`);
-    }
-  }
-  return result;
+    if (entry.isDirectory()) return [...await scanDocuments(root,file,depth+1)];
+    if (!entry.isFile()) return [];
+    const info = await stat(path.join(root,file)).catch(() => null);
+    return info ? [[file, `${info.mtimeMs}:${info.size}`]] : [];
+  }));
+  return new Map(found.flat());
 }
 export function changedDocuments(before, after, writtenPaths) {
   const normalize = file => process.platform === 'win32' ? file.replaceAll('\\','/').toLowerCase() : file.replaceAll('\\','/');
