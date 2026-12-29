@@ -2,6 +2,11 @@
 
 All notable changes to CommandWork. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.1.1 - 2026-12-29
+
+- Long chats stay smooth while a reply is being written. Only the new answer redraws, not every earlier one.
+- Messages start sooner in folders with thousands of files. The folder check is about four times faster.
+
 ## 1.1.0 - 2026-12-27
 
 - Word, Excel and PowerPoint files are made with OfficeCLI, which ships in the app. PDFs are printed by the app itself. Neither needs Office or Python.
